@@ -73,6 +73,16 @@ app.use(
 app.use('/uploads', serveStatic(path.join(__dirname, 'uploads')));
 app.use('/public', serveStatic(path.join(__dirname, 'public')));
 
+// Ensure database connection before API routes (serverless-safe)
+app.use('/api/v1', async (req, res, next) => {
+  try {
+    await dbConnection();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 // API Routes
 app.use('/api/v1/message', messageRouter);
 app.use('/api/v1/user', userRouter);
@@ -102,8 +112,8 @@ app.use((req, res) => {
   });
 });
 
-// Database connection
-dbConnection();
+// Warm database connection on startup
+dbConnection().catch(() => {});
 
 // Error middleware
 app.use(errorMiddleware);

@@ -1,21 +1,37 @@
 import mongoose from 'mongoose';
 
-const dbConnection = () => {
-  const mongoUri = process.env.MONGODB_URI?.trim();
-  if (!mongoUri) {
-    console.error('Database connection error: MONGODB_URI is not set');
-    return;
+const cache = (globalThis.__mongooseCache ??= { conn: null, promise: null });
+
+const dbConnection = async () => {
+  if (mongoose.connection.readyState === 1) {
+    return mongoose.connection;
   }
 
-  return mongoose
-    .connect(mongoUri, {
-      dbName: 'PORTFOLIO-MERN',
-    })
-    .then(() => {
-      console.log('Connected to the database');
-    })
-    .catch((error) => {
-      console.log('Database connection error:', error);
-    });
+  const mongoUri = process.env.MONGODB_URI?.trim();
+  if (!mongoUri) {
+    const err = new Error('MONGODB_URI is not set');
+    console.error('Database connection error:', err.message);
+    throw err;
+  }
+
+  if (!cache.promise) {
+    cache.promise = mongoose
+      .connect(mongoUri, {
+        dbName: 'PORTFOLIO-MERN',
+        serverSelectionTimeoutMS: 5000,
+      })
+      .then((m) => {
+        console.log('Connected to the database');
+        return m.connection;
+      })
+      .catch((error) => {
+        cache.promise = null;
+        console.error('Database connection error:', error.message);
+        throw error;
+      });
+  }
+
+  cache.conn = await cache.promise;
+  return cache.conn;
 };
 export default dbConnection;
