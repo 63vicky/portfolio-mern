@@ -22,7 +22,9 @@ const app = express();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-dotenv.config({ path: './config/config.env' });
+if (!process.env.VERCEL) {
+  dotenv.config({ path: path.join(__dirname, 'config', 'config.env') });
+}
 
 // Security middleware
 app.use(
