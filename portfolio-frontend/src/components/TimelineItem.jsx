@@ -1,38 +1,40 @@
-import { motion } from 'framer-motion';
+import Reveal from './Reveal';
 
-const TimelineItem = ({ item, index }) => {
-  const isEven = index % 2 === 0;
+const TimelineItem = ({ item, index = 0 }) => {
+  if (!item) return null;
+
+  const from = item.timeline?.from || 'N/A';
+  const to = item.timeline?.to || 'Present';
+  const indexLabel = String(index + 1).padStart(2, '0');
 
   return (
-    <div className={`flex md:contents ${isEven ? '' : 'flex-row-reverse'}`}>
-      <motion.div
-        initial={{ opacity: 0, x: isEven ? -50 : 50 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-        viewport={{ once: true }}
-        className={`col-start-1 col-end-2 mr-10 md:mx-auto relative ${
-          isEven ? 'md:mr-0 md:ml-10' : 'md:ml-0 md:mr-10'
-        }`}
-      >
-        <div className="h-full w-6 flex items-center justify-center">
-          <div className="h-full w-1 bg-blue-600 dark:bg-blue-500 pointer-events-none"></div>
+    <Reveal delay={Math.min(index * 0.06, 0.3)}>
+      <article className="group relative grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 py-7 border-b border-line last:border-b-0">
+        {/* Left: Index & Date Range */}
+        <div className="md:col-span-4 flex items-start gap-4">
+          <span className="font-mono text-xs text-accent pt-0.5 shrink-0">
+            {indexLabel}
+          </span>
+          <div className="space-y-1">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-ink-secondary">
+              {from} — {to}
+            </p>
+          </div>
         </div>
-        <div className="w-6 h-6 absolute top-1/2 -mt-3 rounded-full bg-blue-600 dark:bg-blue-500 shadow"></div>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-        viewport={{ once: true }}
-        className="col-start-2 col-end-12 p-4 rounded-xl my-4 mr-auto shadow-md bg-white dark:bg-gray-800 w-full md:w-5/6"
-      >
-        <h3 className="font-bold text-lg mb-1 text-blue-600 dark:text-blue-400">{item.title}</h3>
-        <p className="text-sm text-gray-500 dark:text-gray-400 mb-2">
-          {item.timeline.from} {item.timeline.to ? `- ${item.timeline.to}` : '- Present'}
-        </p>
-        <p className="text-gray-700 dark:text-gray-300 leading-tight">{item.description}</p>
-      </motion.div>
-    </div>
+
+        {/* Right: Role / Milestone & Description */}
+        <div className="md:col-span-8 space-y-2">
+          <h3 className="font-display text-xl font-bold tracking-tight text-ink-primary group-hover:text-accent transition-colors">
+            {item.title}
+          </h3>
+          {item.description && (
+            <p className="text-sm sm:text-base text-ink-secondary leading-relaxed">
+              {item.description}
+            </p>
+          )}
+        </div>
+      </article>
+    </Reveal>
   );
 };
 

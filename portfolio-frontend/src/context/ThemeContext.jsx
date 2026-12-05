@@ -1,52 +1,61 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 
-const ThemeContext = createContext();
+const ThemeContext = createContext(null);
 
 export const useTheme = () => {
-  return useContext(ThemeContext);
+  const ctx = useContext(ThemeContext);
+  if (!ctx) {
+    throw new Error('useTheme must be used within a ThemeProvider');
+  }
+  return ctx;
 };
 
 export const ThemeProvider = ({ children }) => {
-  // Check if user has a theme preference in localStorage or prefers dark mode
   const [darkMode, setDarkMode] = useState(() => {
-    // Check for theme in localStorage
-    if (typeof window !== 'undefined') {
-      const savedTheme = localStorage.getItem('theme');
-      if (savedTheme) {
-        return savedTheme === 'dark';
-      }
-      // If no theme in localStorage, check system preference
-      return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    if (typeof window === 'undefined') return true;
+    try {
+      return localStorage.getItem('theme') !== 'light';
+    } catch {
+      return true;
     }
-    return false;
   });
 
-  // Update the HTML class and localStorage when darkMode changes
   useEffect(() => {
     if (typeof window === 'undefined') return;
-
     const root = window.document.documentElement;
 
     if (darkMode) {
       root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
+      try {
+        localStorage.setItem('theme', 'dark');
+      } catch {
+        // Ignore storage errors
+      }
     } else {
       root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
+      try {
+        localStorage.setItem('theme', 'light');
+      } catch {
+        // Ignore storage errors
+      }
     }
-
-    console.log('Theme changed:', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
-  // Toggle dark mode
-  const toggleDarkMode = () => {
-    console.log('Toggle dark mode, current:', darkMode);
-    setDarkMode(prev => !prev);
-  };
+  const toggleDarkMode = useCallback(() => {
+    setDarkMode((prev) => !prev);
+  }, []);
+
+  const setTheme = useCallback((mode) => {
+    setDarkMode(mode === 'dark');
+  }, []);
 
   const value = {
+    theme: darkMode ? 'dark' : 'light',
+    isDark: darkMode,
     darkMode,
+    toggleTheme: toggleDarkMode,
     toggleDarkMode,
+    setTheme,
   };
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
