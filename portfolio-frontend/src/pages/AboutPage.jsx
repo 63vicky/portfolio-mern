@@ -234,7 +234,7 @@ const AboutPage = () => {
               ))}
             </div>
           ) : sortedTimeline.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-12">
+            <div className="rounded-2xl border border-line bg-surface-elevated px-6 sm:px-8">
               {sortedTimeline.map((item, index) => (
                 <TimelineItem
                   key={item._id || `${item.title || 'timeline'}-${index}`}
